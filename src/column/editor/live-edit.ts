@@ -102,7 +102,7 @@ function matchesEditState(
 	return !!st.orphaned && st.regionSource === editState.regionSource;
 }
 
-function handleEditorImagePaste(e: ClipboardEvent, editor: InternalMarkdownEditor): boolean {
+function handleEditorImagePaste(e: ClipboardEvent, editor: InternalMarkdownEditor, sourcePath: string): boolean {
 	const items = e.clipboardData?.items;
 	if (!items) return false;
 
@@ -111,7 +111,7 @@ function handleEditorImagePaste(e: ClipboardEvent, editor: InternalMarkdownEdito
 		e.preventDefault();
 		const blob = item.getAsFile();
 		if (blob) {
-			void createPastedImageLink(blob, item.type).then((link) => {
+			void createPastedImageLink(blob, item.type, sourcePath).then((link) => {
 				if (link) editor.editor.replaceSelection(link);
 			});
 		}
@@ -350,7 +350,7 @@ export function wireLivePreviewEdit(config: LiveEditConfig): LiveEditHandle {
 			onEscape: () => commitAndClose(),
 			onBlur: () => scheduleBlurCommit(),
 			onChange: trackChange,
-			onPaste: handleEditorImagePaste,
+			onPaste: (e, editor) => handleEditorImagePaste(e, editor, sourcePath),
 			onArrowExit: config.onArrowExit
 				? (dir) => {
 					commitAndClose();

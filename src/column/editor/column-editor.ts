@@ -1,5 +1,5 @@
 import {EditorView} from "@codemirror/view";
-import {Notice} from "obsidian";
+import {moment, Notice} from "obsidian";
 import {getPluginInstance} from "../core/plugin-ref";
 import {ColumnEditorSuggest, SlashCommandSuggest, handleAutoPair, handleMarkdownShortcut} from "./editor-suggest";
 import {ThirdPartySuggestBridge} from "./third-party-suggest";
@@ -21,18 +21,18 @@ export function autoSize(ta: HTMLTextAreaElement): void {
 export async function createPastedImageLink(
 	blob: File,
 	mimeType: string,
+	sourcePath: string,
 ): Promise<string | null> {
 	try {
-		const plugin = getPluginInstance();
+		const {app} = getPluginInstance();
 		const ext = mimeType === "image/jpeg" ? "jpg" : (mimeType.split("/")[1] ?? "png");
-		const fileName = `pasted-image-${Date.now()}.${ext}`;
-		const activeFile = plugin.app.workspace.getActiveFile();
-		const folder = activeFile?.parent?.path ?? "";
-		const fullPath = folder ? `${folder}/${fileName}` : fileName;
-
+		const fileName = `Pasted image ${moment().format("YYYYMMDDHHmmss")}.${ext}`;
+		const notePath = sourcePath || app.workspace.getActiveFile()?.path;
 		const buf = await blob.arrayBuffer();
-		const created = await plugin.app.vault.createBinary(fullPath, buf);
-		return `![[${created.name}]]`;
+		const fullPath = await app.fileManager.getAvailablePathForAttachment(fileName, notePath);
+		const created = await app.vault.createBinary(fullPath, buf);
+		const link = app.fileManager.generateMarkdownLink(created, notePath ?? "");
+		return link.startsWith("!") ? link : `!${link}`;
 	} catch {
 		new Notice("Failed to paste image");
 		return null;
@@ -43,8 +43,9 @@ export async function handleImagePaste(
 	blob: File,
 	mimeType: string,
 	textarea: HTMLTextAreaElement,
+	sourcePath: string,
 ): Promise<void> {
-	const link = await createPastedImageLink(blob, mimeType);
+	const link = await createPastedImageLink(blob, mimeType, sourcePath);
 	if (!link) return;
 
 	const start = textarea.selectionStart;
@@ -76,6 +77,7 @@ export function restoreEditState(textarea: HTMLTextAreaElement, view: EditorView
 // ── Shared edit wiring config ───────────────────────────────
 
 export interface EditWireConfig {
+	sourcePath: string;
 	container: HTMLElement;
 	previewEl: HTMLElement;
 	textarea: HTMLTextAreaElement;
@@ -238,7 +240,7 @@ export function wireEditCore(config: EditWireConfig): void {
 			e.preventDefault();
 			const blob = item.getAsFile();
 			if (!blob) return;
-			void handleImagePaste(blob, item.type, textarea);
+			void handleImagePaste(blob, item.type, textarea, config.sourcePath);
 			return;
 		}
 	});

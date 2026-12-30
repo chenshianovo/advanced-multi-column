@@ -60,8 +60,8 @@ Column editors automatically bridge Obsidian's EditorSuggest API, so suggestions
 
 1. Copy an image.
 2. Paste inside a column editor.
-3. Plugin saves image to current note folder.
-4. Plugin inserts embed like `![[pasted-image-...png]]`.
+3. Obsidian chooses the folder using **Settings → Files and links → Default location for new attachments** and resolves any filename conflicts.
+4. The plugin embeds the saved image using your vault's link format.
 
 Links and collapsible callouts stay interactive while a column is not being edited: click a link to follow it (`Ctrl/Cmd + Click` opens it in a new tab), and click a callout title to fold or unfold it.
 

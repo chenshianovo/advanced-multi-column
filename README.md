@@ -65,7 +65,7 @@ You always see the full layout, making multi-column editing feel natural instead
 - **Right-click style popover** — per-column and container styling
 - **Inline editing** — click to edit with live markdown preview
 - **Wikilink autocomplete** — `[[` triggers file suggestions inside column editors
-- **Image paste** — paste images to auto-save and insert `![[image.png]]`
+- **Image paste** — save and embed images using your vault's attachment and link settings
 - **Colored column headers** — start a column with `!tip: Title` for a colored header bar with an icon; built-in `note`, `info`, `tip`, `warning` and `danger` types, plus your own custom types (icon, background, text color, size, weight)
 - **Footnotes in columns** — `[^1]` and inline `^[...]` footnotes work inside columns and tables in columns, numbered with the rest of the note and listed at the end of it
 - **PDF export** — **Export to PDF** keeps your column layout, styles and headers instead of flattening them
@@ -217,7 +217,7 @@ Nested content.
 - **Esc** — commit and exit edit mode
 - **`[[`** — wikilink suggestions
 - **Ctrl/Cmd+B** — bold, **Ctrl/Cmd+I** — italic
-- **Paste image** — auto-saves and inserts `![[...]]`
+- **Paste image** — save the image to your configured attachment folder and embed it
 - **Drag handle** (top-left of a column) or **Alt+drag** — reorder columns
 - **`+`** — add column, **`×`** — remove column (asks first if the column has content)
 
@@ -254,7 +254,7 @@ What it accesses, and why:
 - **Notes you open** are read to render columns in Reading view and when exporting to PDF.
 - **The list of notes and their metadata** (file paths, tags, properties — from Obsidian's metadata cache) is used only by **MOC** to find the notes a MOC lists. MOC can be turned off in **Settings → Advanced Multi Column → Maps of content**.
 - **Notes are written** only when you edit columns, insert a layout or MOC, or when an inserted MOC updates its own list of links.
-- **Pasted images** in a column editor are saved in the note's folder; pasting reads only what you paste.
+- **Pasted images** are saved according to **Settings → Files and links → Default location for new attachments**. The editor reads only what you paste.
 
 ## Installation
 

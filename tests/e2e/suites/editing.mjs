@@ -69,6 +69,42 @@ async function typeInColumn(o, side, index) {
 
 export default [
 	{
+		name: "pasted column images use the vault's attachment folder (#68)",
+		async run(o) {
+			const path = "Notes/Paste.md";
+			await o.ev('app.vault.createFolder("Notes").then(() => true)');
+			await o.call("write", path, fixture("B.md"));
+			await o.call("layout", path);
+			const previous = await o.ev('app.vault.getConfig("attachmentFolderPath")');
+			try {
+				await o.ev('app.vault.setConfig("attachmentFolderPath", "Attachments")');
+				await o.click(await o.call("columnPoint", "L", 0));
+				assert.ok(await waitFor(o, () => o.call("focusInColumnEditor", "L")));
+				await o.ev(`(async () => {
+					const data = new DataTransfer();
+					const png = await app.vault.adapter.readBinary("pic.png");
+					data.items.add(new File([png], "image.png", {type: "image/png"}));
+					document.activeElement.dispatchEvent(new ClipboardEvent("paste", {
+						clipboardData: data, bubbles: true, cancelable: true,
+					}));
+				})()`);
+				const name = await waitFor(o, () => o.ev(`app.vault.getFiles().find(
+					f => f.parent.path === "Attachments" && f.extension === "png"
+				)?.name`));
+				assert.ok(name, "no image in the configured attachment folder");
+				const embed = `![[${name}]]`;
+				assert.ok(await waitFor(o, () => o.ev(
+					`app.workspace.activeEditor?.editor?.getValue().includes(${JSON.stringify(embed)})`
+				)), "image link was not inserted into the column");
+				await o.key("Escape");
+				assert.deepEqual(await savedCounts(o, path, [embed]), [1]);
+				assert.ok(!(await o.call("read", path)).includes("!" + embed), "duplicate embed marker");
+			} finally {
+				await o.ev(`app.vault.setConfig("attachmentFolderPath", ${JSON.stringify(previous)})`);
+			}
+		},
+	},
+	{
 		name: "switching views with an untouched column does not signal an edit (#63)",
 		async run(o) {
 			const text = fencedColumnNote("[abc]");

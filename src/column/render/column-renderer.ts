@@ -821,6 +821,7 @@ function wireTopLevelEditToggle(
 	});
 
 	wireEditCore({
+		sourcePath: ctx.sourcePath,
 		container,
 		previewEl,
 		textarea,
@@ -979,6 +980,7 @@ function wireNestedEditToggle(
 	ctx.suggests.push(suggest);
 
 	wireEditCore({
+		sourcePath: ctx.sourcePath,
 		container,
 		previewEl,
 		textarea,
@@ -1053,6 +1055,7 @@ function renderEditableTextSegment(
 	ctx.suggests.push(suggest);
 
 	wireEditCore({
+		sourcePath,
 		container: block,
 		previewEl: preview,
 		textarea,
